@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematik Üniversitesi | v19.0 Tam İsabet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Outfit:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080c14;
+            --card: #111827;
+            --accent: #fbbf24;
+            --text: #f8fafc;
+            --blue: #0ea5e9;
+            --red: #f43f5e;
+            --green: #10b981;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            background: var(--card);
+            width: 90vw;
+            max-width: 800px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+        }
+
+        h1 { font-family: 'Montserrat'; font-weight: 900; color: var(--blue); letter-spacing: -1px; margin-bottom: 30px; }
+
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .stat-card { background: rgba(0,0,0,0.4); padding: 15px; border-radius: 12px; border-bottom: 4px solid var(--blue); }
+
+        #q-area { font-size: 26px; font-weight: 600; margin: 40px 0; color: #e2e8f0; min-height: 100px; }
+
+        input {
+            background: #000;
+            border: 2px solid #1f2937;
+            border-radius: 12px;
+            padding: 15px;
+            color: var(--accent);
+            font-size: 36px;
+            font-family: 'Montserrat';
+            width: 180px;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--accent); box-shadow: 0 0 20px rgba(251, 191, 36, 0.2); }
+
+        .btn {
+            font-family: 'Montserrat';
+            padding: 16px 32px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 900;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-primary { background: var(--blue); color: #fff; }
+        .btn-outline { background: transparent; border: 2px solid #374151; color: #94a3b8; }
+        .btn-danger { background: rgba(244, 63, 94, 0.1); color: var(--red); border: 1px solid var(--red); margin-top: 20px; font-size: 11px; }
+
+        #msg { height: 40px; margin-top: 20px; font-weight: 700; font-size: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="scr-login">
+        <h1>MATEMATİK ÜNİVERSİTESİ</h1>
+        <input type="text" id="p-input" placeholder="ADINIZ"><br><br>
+        <button class="btn btn-primary" onclick="toMenu()">SİSTEME GİRİŞ</button>
+    </div>
+
+    <div id="scr-menu" style="display:none;">
+        <h1>BRANŞ SEÇİN</h1>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <button class="btn btn-outline" onclick="startGame('Oran')">ORANTI</button>
+            <button class="btn btn-outline" onclick="startGame('Yuzde')">YÜZDELER</button>
+            <button class="btn btn-outline" onclick="startGame('Denklem')">DENKLEM</button>
+            <button class="btn btn-primary" onclick="startGame('Karisik')">KARMA TEST</button>
+        </div>
+    </div>
+
+    <div id="scr-game" style="display:none;">
+        <div id="combo" style="color: var(--accent); font-weight: 900; height: 25px;"></div>
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div style="font-size: 11px; color: #6b7280;">SÜRE</div>
+                <div id="timer" style="font-size: 28px; font-weight: 900;">35</div>
+            </div>
+            <div class="stat-card" style="border-color: var(--accent);">
+                <div style="font-size: 11px; color: #6b7280;">SKOR</div>
+                <div id="score" style="font-size: 28px; font-weight: 900;">0</div>
+            </div>
+        </div>
+        <div id="q-area">...</div>
+        <input type="number" id="ans-in">
+        <br>
+        <button class="btn btn-danger" onclick="pesEt()">ÇÖZÜMÜ GÖSTER & GEÇ</button>
+        <div id="msg"></div>
+    </div>
+
+    <div id="scr-res" style="display:none;">
+        <h1>SONUÇ</h1>
+        <div id="res-val" style="font-size: 70px; font-weight: 900; color: var(--accent);">0</div>
+        <button class="btn btn-primary" onclick="location.reload()">TEKRAR</button>
+    </div>
+</div>
+
+<script>
+    let points=0, timeLeft=35, currentAns, mode="", combo=0, clock;
+
+    function toMenu() {
+        if(document.getElementById('p-input').value.length < 2) return;
+        document.getElementById('scr-login').style.display='none';
+        document.getElementById('scr-menu').style.display='block';
+    }
+
+    function startGame(m) {
+        mode=m; points=0; combo=0;
+        document.getElementById('scr-menu').style.display='none';
+        document.getElementById('scr-game').style.display='block';
+        startTick(); nextQ();
+    }
+
+    function startTick() {
+        timeLeft=35;
+        clearInterval(clock);
+        clock = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = timeLeft;
+            if(timeLeft<=0) endGame();
+        }, 1000);
+    }
+
+    function nextQ() {
+        let m = mode === 'Karisik' ? ['Oran', 'Yuzde', 'Denklem'][Math.floor(Math.random()*3)] : mode;
+        let qText = "";
+        let a = 0;
+
+        if(m === 'Oran') {
+            let n = [2, 3, 4, 5, 10][Math.floor(Math.random()*5)];
+            let types = [
+                {q: `3 kg elma 60 TL ise, ${n} kg elma kaç TL olur?`, a: n*20},
+                {q: `Hızı 60 km/sa olan bir araç yolu 4 saatte alırsa, hızı 80 km/sa olan araç kaç saatte alır?`, a: 3},
+                {q: `6 işçinin 12 günde bitirdiği işi, 9 işçi kaç günde bitirir?`, a: 8},
+                {q: `Birbirine bağlı iki çarktan büyüğü 40, küçüğü 20 dişlidir. Büyük çark ${n} tur atarsa küçük kaç tur atar?`, a: n*2}
+            ];
+            let pick = types[Math.floor(Math.random()*types.length)];
+            qText = pick.q; a = pick.a;
+        } else if(m === 'Yuzde') {
+            let fiyatlar = [100, 200, 500, 800];
+            let f = fiyatlar[Math.floor(Math.random()*fiyatlar.length)];
+            let types = [
+                {q: `${f} TL'lik bir ürüne %20 zam yapılırsa yeni fiyat ne olur?`, a: f*1.2},
+                {q: `${f} TL'lik bir ürüne %10 indirim yapılırsa yeni fiyat ne olur?`, a: f*0.9},
+                {q: `%20 kârla ${f*1.2} TL'ye satılan ürünün alış fiyatı kaçtır?`, a: f},
+                {q: `40 sayısının yüzde kaçı 10 eder?`, a: 25}
+            ];
+            let pick = types[Math.floor(Math.random()*types.length)];
+            qText = pick.q; a = pick.a;
+        } else {
+            let x = Math.floor(Math.random()*15)+2;
+            let types = [
+                {q: `3x + 10 = ${3*x+10} ise x kaçtır?`, a: x},
+                {q: `2(x - 5) = ${2*(x-5)} ise x kaçtır?`, a: x},
+                {q: `Hangi sayının 4 katının 12 fazlası ${4*x+12} eder?`, a: x}
+            ];
+            let pick = types[Math.floor(Math.random()*types.length)];
+            qText = pick.q; a = pick.a;
+        }
+
+        currentAns = Math.round(a);
+        document.getElementById('q-area').innerText = qText;
+        document.getElementById('ans-in').value = "";
+        document.getElementById('ans-in').focus();
+        document.getElementById('msg').innerText = "";
+        document.getElementById('combo').innerText = combo >= 2 ? `🔥 KOMBO: ${combo}` : "";
+    }
+
+    document.getElementById('ans-in').onkeydown = (e) => {
+        if(e.key === 'Enter') {
+            let val = parseInt(document.getElementById('ans-in').value);
+            if(val === currentAns) {
+                combo++;
+                points += 10 + (combo >= 5 ? 50 : 0);
+                document.getElementById('score').innerText = points;
+                document.getElementById('msg').innerText = "DOĞRU! ✓";
+                document.getElementById('msg').style.color = "var(--green)";
+                setTimeout(nextQ, 600);
+            } else {
+                combo = 0;
+                document.getElementById('msg').innerText = "HATALI! TEKRAR DENE ✗";
+                document.getElementById('msg').style.color = "var(--red)";
+                document.getElementById('ans-in').value = "";
+            }
+        }
+    }
+
+    function pesEt() {
+        combo = 0;
+        document.getElementById('msg').innerText = "CEVAP: " + currentAns;
+        document.getElementById('msg').style.color = "var(--accent)";
+        setTimeout(nextQ, 1800);
+    }
+
+    function endGame() {
+        clearInterval(clock);
+        document.getElementById('scr-game').style.display='none';
+        document.getElementById('scr-res').style.display='block';
+        document.getElementById('res-val').innerText = points;
+    }
+</script>
+</body>
+</html>
